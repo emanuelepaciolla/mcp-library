@@ -1,0 +1,11 @@
+# Gradle
+.gradle/
+build/
+
+# IntelliJ
+.idea/
+!.idea/runConfigurations
+*.iml
+
+# macOS
+.DS_Store

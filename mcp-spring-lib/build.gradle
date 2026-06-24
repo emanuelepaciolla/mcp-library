@@ -1,0 +1,72 @@
+buildscript {
+    ext {
+        /*** Project details ***/
+        java_version = JavaVersion.VERSION_17
+
+        springBootVersion = '4.0.0'
+        springGradleDependencyVersion = '1.1.7'
+
+        /** Spring AI / MCP **/
+        springAiVersion = '2.0.0'
+    }
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath "io.spring.gradle:dependency-management-plugin:$springGradleDependencyVersion"
+    }
+}
+
+plugins {
+    id "io.freefair.lombok" version "8.13.1"
+}
+
+apply plugin: 'java-library'
+apply plugin: 'java-test-fixtures'
+apply plugin: 'idea'
+apply plugin: 'io.spring.dependency-management'
+
+java {
+    sourceCompatibility = java_version
+    targetCompatibility = java_version
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.add("-parameters")
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.boot:spring-boot-dependencies:$springBootVersion"
+        mavenBom "org.springframework.ai:spring-ai-bom:$springAiVersion"
+    }
+}
+
+dependencies {
+
+    /** Spring AI / MCP — versioni gestite dal BOM Spring AI **/
+    implementation "org.springframework.ai:spring-ai-starter-mcp-server"
+    implementation "org.springframework.ai:spring-ai-client-chat"
+    // SDK MCP usato direttamente nel codice (McpClient, ecc.): niente versione, la dà il BOM
+    implementation "io.modelcontextprotocol.sdk:mcp:2.0.0"
+
+    /** Spring — versioni gestite dal BOM spring-boot-dependencies **/
+    implementation "org.springframework.boot:spring-boot-starter-webmvc"
+    implementation "org.springframework.boot:spring-boot-starter-validation"
+    implementation "org.springframework.boot:spring-boot-autoconfigure"
+
+    /** Test Fixtures **/
+    testFixturesImplementation "io.modelcontextprotocol.sdk:mcp:2.0.0"
+
+    /** Test **/
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+test {
+    useJUnitPlatform()
+}
